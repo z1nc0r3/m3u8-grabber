@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>m3u8 Grabber</title>
+  <link rel="stylesheet" href="popup.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-area">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="9" stroke="url(#logoGrad)" stroke-width="2.2" />
+          <path d="M12 7.5V15M12 15L9 12M12 15L15 12" stroke="url(#logoGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <defs>
+            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff4b2b" />
+              <stop offset="100%" stop-color="#ff416c" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <h1>m3u8 Grabber</h1>
+      </div>
+      <button id="clear-btn" title="Clear Streams" class="icon-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- Empty state: pulsing radar -->
+      <div id="empty-state" class="empty-state">
+        <div class="radar-box">
+          <div class="radar-circle ring1"></div>
+          <div class="radar-circle ring2"></div>
+          <div class="radar-circle ring3"></div>
+          <div class="radar-core"></div>
+        </div>
+        <p class="scanning-text">Listening for .m3u8 streams...</p>
+        <p class="scanning-sub">Play a video on this page to capture its stream URL.</p>
+      </div>
+
+      <!-- Stream List (dynamically populated) -->
+      <div id="stream-list" class="stream-list hidden"></div>
+    </main>
+
+    <footer>
+      <div class="status-indicator">
+        <span id="status-dot" class="status-dot gray"></span>
+        <span id="status-text" class="status-text">Checking environment...</span>
+      </div>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

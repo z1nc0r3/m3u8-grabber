@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "m3u8 Grabber",
+  "version": "1.0",
+  "description": "Captures .m3u8 stream URLs and sends them to local yt-dlp for recording.",
+  "permissions": [
+    "webRequest",
+    "storage",
+    "activeTab",
+    "tabs",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icon.svg"
+  },
+  "icons": {
+    "16": "icon.svg",
+    "48": "icon.svg",
+    "128": "icon.svg"
+  }
+}
