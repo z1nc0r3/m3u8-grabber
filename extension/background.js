@@ -31,7 +31,7 @@ const AD_INDICATORS = [
   'imasdk', 'admanager', 'spotx', 'ad-', '-ad.', '_ad.', '_ad_'
 ];
 
-function analyzeStream(url, allStreams) {
+function analyzeStreamBasic(url) {
   const urlLower = url.toLowerCase();
   let pathOnly;
   try {
@@ -100,17 +100,6 @@ function analyzeStream(url, allStreams) {
     analysis.score += Math.min(35, Math.floor(analysis.qualityNum / 60));
   }
 
-  // 4. Detect duplicates (same base path, ignoring query params and resolution segment)
-  const basePath = getBasePath(url);
-  const isDuplicate = allStreams.some(existing => {
-    if (existing.url === url) return false; // Don't compare to self
-    return getBasePath(existing.url) === basePath;
-  });
-  analysis.isDuplicate = isDuplicate;
-  if (isDuplicate) {
-    analysis.score -= 20;
-  }
-
   return analysis;
 }
 
@@ -119,6 +108,16 @@ function analyzeStream(url, allStreams) {
 function getBasePath(url) {
   try {
     const parsed = new URL(url);
+    
+    // Look for any long alphanumeric hash/token in the path (e.g. length >= 20)
+    // Examples: md5, sha256, base64 tokens, video IDs
+    const tokenMatch = parsed.pathname.match(/\/([a-zA-Z0-9_\-]{20,})/);
+    if (tokenMatch) {
+      // If we find a unique token/ID in the path, use that as the primary identifier!
+      // This is extremely powerful for grouping different files belonging to the same stream/video.
+      return tokenMatch[1].toLowerCase();
+    }
+
     let path = parsed.pathname.toLowerCase();
     // Remove resolution segments like /1080p/ or /720/
     path = path.replace(/\/\d{3,4}p?\//g, '/*/');
@@ -132,10 +131,34 @@ function getBasePath(url) {
 
 // Re-analyze all streams for a tab (needed because duplicate detection depends on the full list)
 function analyzeAllStreams(streams) {
-  return streams.map(s => ({
+  // First pass: basic analysis
+  const analyzed = streams.map(s => ({
     ...s,
-    analysis: analyzeStream(s.url, streams)
+    analysis: analyzeStreamBasic(s.url)
   }));
+
+  // Second pass: duplicate resolution
+  const seenTokens = new Map();
+
+  analyzed.forEach((s, idx) => {
+    const token = getBasePath(s.url);
+    if (!seenTokens.has(token)) {
+      seenTokens.set(token, { index: idx, score: s.analysis.score });
+    } else {
+      const existing = seenTokens.get(token);
+      // Keep the one with the higher score, mark the other as duplicate
+      if (s.analysis.score > existing.score) {
+        analyzed[existing.index].analysis.isDuplicate = true;
+        analyzed[existing.index].analysis.score -= 20;
+        seenTokens.set(token, { index: idx, score: s.analysis.score });
+      } else {
+        s.analysis.isDuplicate = true;
+        s.analysis.score -= 20;
+      }
+    }
+  });
+
+  return analyzed;
 }
 
 // ============================================================
@@ -234,8 +257,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const tabId = message.tabId;
     getTabStreams().then(tabStreams => {
       const streams = tabStreams[tabId] || [];
-      // Re-analyze in case the service worker restarted and lost analysis
-      const analyzed = streams.map(s => s.analysis ? s : { ...s, analysis: analyzeStream(s.url, streams) });
+      const analyzed = analyzeAllStreams(streams);
       sendResponse({ streams: analyzed });
     });
     return true;
