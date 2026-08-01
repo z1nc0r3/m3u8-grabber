@@ -124,11 +124,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Build analysis tags HTML
       let tagsHtml = '';
 
-      // Recommended tag
-      if (isRecommended) {
-        tagsHtml += '<span class="stream-tag tag-recommended">★ Recommended</span>';
-      }
-
       // Quality badge
       if (analysis.quality) {
         let qualityClass = 'tag-quality-low';
@@ -153,9 +148,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         tagsHtml += '<span class="stream-tag tag-duplicate">Duplicate</span>';
       }
 
+      const recommendedStar = isRecommended ? '<span class="recommended-star" title="Recommended Stream">★ </span>' : '';
+
       card.innerHTML = `
         <div class="stream-info">
-          <div class="stream-name" title="${escapeHtml(domain)}">${escapeHtml(domain)} (Stream ${index + 1})</div>
+          <div class="stream-name" title="${escapeHtml(domain)}">${recommendedStar}${escapeHtml(domain)} (Stream ${index + 1})</div>
           <div class="stream-url" title="${escapeHtml(url)}">${escapeHtml(url)}</div>
           ${tagsHtml ? `<div class="stream-tags">${tagsHtml}</div>` : ''}
         </div>
@@ -163,20 +160,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="form-group">
             <label>Save Filename (Optional)</label>
             <input type="text" class="form-input filename-input" value="${escapeHtml(defaultFilename)}" placeholder="output_name (without extension)">
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Output Folder (Optional)</label>
-              <input type="text" class="form-input path-input" placeholder="Default Downloads folder">
-            </div>
-            <div class="form-group" style="max-width: 110px;">
-              <label>Format</label>
-              <select class="form-input format-select">
-                <option value="best">Best Quality</option>
-                <option value="bestvideo">Video Only</option>
-                <option value="bestaudio">Audio Only</option>
-              </select>
-            </div>
           </div>
         </div>
         <div class="card-actions">
@@ -207,8 +190,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const downloadBtn = card.querySelector('.download-btn');
       downloadBtn.addEventListener('click', () => {
         const filename = card.querySelector('.filename-input').value.trim();
-        const output_dir = card.querySelector('.path-input').value.trim();
-        const format = card.querySelector('.format-select').value;
+        const output_dir = ''; // Defaults to Downloads folder in native host
+        const format = 'best'; // Always default to best combined quality
 
         // Visual feedback
         downloadBtn.disabled = true;

@@ -322,12 +322,14 @@ main {
   border: 1px solid rgba(156, 163, 175, 0.12);
 }
 
-/* Recommended star badge */
-.tag-recommended {
-  background: linear-gradient(135deg, rgba(255, 75, 43, 0.15), rgba(255, 65, 108, 0.15));
-  color: #ff8a6b;
-  border: 1px solid rgba(255, 75, 43, 0.3);
+/* Recommended star next to name */
+.recommended-star {
+  color: #fbbf24; /* Amber star */
+  text-shadow: 0 0 4px rgba(251, 191, 36, 0.5);
+  font-weight: bold;
+  margin-right: 2px;
 }
+
 
 /* Card modifiers based on stream type */
 .stream-card.is-ad {
