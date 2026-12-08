@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>m3u8 Grabber</title>
+  <title>Stream Grabber</title>
   <link rel="stylesheet" href="popup.css">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="container">
@@ -20,14 +20,22 @@
             </linearGradient>
           </defs>
         </svg>
-        <h1>m3u8 Grabber</h1>
+        <h1>Stream Grabber</h1>
       </div>
-      <button id="clear-btn" title="Clear Streams" class="icon-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button id="scan-btn" title="Scan Page HTML & Iframes" class="icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <button id="clear-btn" title="Clear Streams" class="icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <main>
@@ -39,18 +47,42 @@
           <div class="radar-circle ring3"></div>
           <div class="radar-core"></div>
         </div>
-        <p class="scanning-text">Listening for .m3u8 streams...</p>
-        <p class="scanning-sub">Play a video on this page to capture its stream URL.</p>
+        <p class="scanning-text">Listening for video & stream URLs...</p>
+        <p class="scanning-sub">Play a video or scan page HTML to capture .m3u8, .mpd, and .mp4/.webm links.</p>
+        <button id="empty-scan-btn" class="btn btn-secondary empty-scan-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          Scan Page HTML &amp; DOM
+        </button>
       </div>
 
       <!-- Stream List (dynamically populated) -->
       <div id="stream-list" class="stream-list hidden"></div>
+
+      <!-- DevTools-free Tab Inspector Drawer -->
+      <section id="inspector-panel" class="inspector-panel hidden">
+        <div class="inspector-header">
+          <span>Tab Network &amp; Frame Inspector</span>
+          <button id="inspector-refresh-btn" class="inspector-mini-btn">Refresh</button>
+        </div>
+        <div id="inspector-content" class="inspector-content"></div>
+      </section>
     </main>
 
     <footer>
       <div class="status-indicator">
         <span id="status-dot" class="status-dot gray"></span>
         <span id="status-text" class="status-text">Checking environment...</span>
+      </div>
+      <div class="footer-actions">
+        <button id="inspector-btn" class="footer-action-btn" title="Inspect requests &amp; iframes without opening DevTools">
+          Inspector
+        </button>
+        <button id="page-dl-btn" class="footer-action-btn" title="Send current page URL directly to yt-dlp with browser cookies">
+          Try Page URL
+        </button>
       </div>
     </footer>
   </div>

@@ -5,6 +5,13 @@ import subprocess
 import os
 import re
 import tempfile
+import urllib.parse
+import urllib.request
+
+SUBTITLE_EXTS = ('vtt', 'srt')
+# yt-dlp format selectors, e.g. "best", "bv*[height<=1080]+ba/b". No quotes, %, &, ^, | etc.
+FORMAT_RE = re.compile(r'^[A-Za-z0-9_+\-/\[\]<>=*.,:?]+$')
+FILENAME_UNSAFE_RE = r'[<>:"/\\|?*&^%!]'
 
 def read_message():
     try:
@@ -57,13 +64,71 @@ def main():
             
             # Sanitize filename to prevent batch injection
             if filename:
-                filename = re.sub(r'[<>:"/\\|?*&^%!]', '_', filename)
-            
+                filename = re.sub(FILENAME_UNSAFE_RE, '_', filename)
+
+            if not format_val or not FORMAT_RE.match(str(format_val)):
+                format_val = 'best'
+
             # 1. Fallback to default user Downloads directory
             if not output_dir:
                 output_dir = os.path.join(os.path.expanduser('~'), 'Downloads')
             else:
                 output_dir = os.path.expandvars(output_dir) # Support %USERPROFILE% etc.
+
+            # Subtitle downloads (.vtt / .srt) are fetched directly: yt-dlp cannot handle bare
+            # subtitle URLs. Decide from the explicit `kind` sent by the extension, or from the
+            # URL *path* extension (never a substring of the query string).
+            try:
+                url_path = urllib.parse.urlparse(url).path
+            except Exception:
+                url_path = ''
+            path_ext = os.path.splitext(url_path)[1].lstrip('.').lower()
+            is_subtitle = msg.get('kind') == 'subtitle' or path_ext in SUBTITLE_EXTS
+            if is_subtitle:
+                try:
+                    sub_ext = path_ext if path_ext in SUBTITLE_EXTS else msg.get('subtitle_ext')
+                    if sub_ext not in SUBTITLE_EXTS:
+                        sub_ext = 'vtt'
+
+                    # Resolve output filename
+                    if filename:
+                        out_name = filename if filename.lower().endswith(f'.{sub_ext}') else f"{filename}.{sub_ext}"
+                    else:
+                        out_name = urllib.parse.unquote(url_path.rsplit('/', 1)[-1])
+                        out_name = re.sub(FILENAME_UNSAFE_RE, '_', out_name).strip(' .')
+                        if not out_name.lower().endswith(f'.{sub_ext}'):
+                            out_name = f"subtitle.{sub_ext}"
+
+                    output_file = os.path.join(output_dir, out_name)
+                    
+                    # Setup request with browser headers
+                    req = urllib.request.Request(url)
+                    headers = msg.get('headers', {})
+                    referer = headers.get('referer')
+                    user_agent = headers.get('userAgent')
+                    cookie = headers.get('cookie')
+                    origin = headers.get('origin')
+                    
+                    if user_agent:
+                        req.add_header('User-Agent', user_agent)
+                    if referer:
+                        req.add_header('Referer', referer)
+                    if cookie:
+                        req.add_header('Cookie', cookie)
+                    if origin:
+                        req.add_header('Origin', origin)
+                        
+                    # Default (verified) TLS context: cookies must never go to an unverified host.
+                    # Read fully before opening the output file so a failed request leaves no empty file.
+                    with urllib.request.urlopen(req, timeout=30) as response:
+                        data = response.read()
+                    with open(output_file, 'wb') as out_file:
+                        out_file.write(data)
+                        
+                    send_message({"success": True, "message": f"Subtitle saved to {output_file}"})
+                except Exception as e:
+                    send_message({"success": False, "error": f"Failed to download subtitle: {str(e)}"})
+                continue
             
             # 2. Build the output template (yt-dlp expects %(title)s.%(ext)s to auto-name streams)
             if filename:
@@ -125,7 +190,7 @@ def main():
                 
                 # Only pass format if it is not "best" (prevents "-f best" warning and enables merger)
                 if format_val and format_val != 'best':
-                    download_args.append(f'-f {format_val}')
+                    download_args.append(f'-f "{format_val}"')
                 
                 # Escape percent signs in output template and url for Batch files
                 output_template_esc = output_template.replace('%', '%%')

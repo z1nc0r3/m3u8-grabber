@@ -93,6 +93,31 @@ h1 {
   transform: translateY(1px);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn.scanning {
+  color: var(--accent-cyan);
+  border-color: rgba(6, 182, 212, 0.35);
+}
+
+.icon-btn.scanning svg {
+  animation: pulseScan 1s ease-in-out infinite;
+}
+
+@keyframes pulseScan {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.12); opacity: 0.65; }
+}
+
+.empty-scan-btn {
+  margin-top: 16px;
+  padding: 8px 14px;
+}
+
 /* Main Content */
 main {
   flex-grow: 1;
@@ -322,6 +347,42 @@ main {
   border: 1px solid rgba(156, 163, 175, 0.12);
 }
 
+.tag-format {
+  background: rgba(6, 182, 212, 0.15);
+  color: #22d3ee;
+  border: 1px solid rgba(6, 182, 212, 0.25);
+}
+
+.tag-direct {
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.tag-dash {
+  background: rgba(99, 102, 241, 0.15);
+  color: #a5b4fc;
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+.tag-size {
+  background: rgba(255, 255, 255, 0.06);
+  color: #d1d5db;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tag-source {
+  background: rgba(255, 255, 255, 0.04);
+  color: #9ca3af;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tag-preview {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
 /* Recommended star next to name */
 .recommended-star {
   color: #fbbf24; /* Amber star */
@@ -337,6 +398,11 @@ main {
   order: 99;
 }
 
+.stream-card.is-preview {
+  opacity: 0.55;
+  order: 90;
+}
+
 .stream-card.is-duplicate {
   opacity: 0.6;
   order: 50;
@@ -348,8 +414,8 @@ main {
 }
 
 .stream-card.is-subtitle {
-  opacity: 0.45;
-  order: 98;
+  opacity: 0.85;
+  order: 80;
 }
 
 /* Settings Form inside Card */
@@ -503,6 +569,119 @@ footer {
   font-size: 11px;
   color: var(--text-sub);
   font-weight: 500;
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-action-btn.active {
+  border-color: rgba(6, 182, 212, 0.5);
+  color: #22d3ee;
+}
+
+.inspector-panel {
+  margin-top: 12px;
+  background: rgba(12, 9, 24, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.inspector-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  margin-bottom: 8px;
+}
+
+.inspector-mini-btn {
+  background: var(--secondary-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.inspector-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-sub);
+  margin: 8px 0 4px;
+}
+
+.inspector-row {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 6px;
+  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inspector-meta {
+  font-size: 10px;
+  color: var(--text-sub);
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.inspector-url {
+  font-family: monospace;
+  font-size: 10px;
+  color: var(--text-main);
+  word-break: break-all;
+  max-height: 36px;
+  overflow: hidden;
+}
+
+.inspector-row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.inspector-empty {
+  font-size: 11px;
+  color: var(--text-sub);
+  padding: 6px 0;
+}
+
+.footer-action-btn {
+  background: var(--secondary-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.footer-action-btn:hover {
+  background: var(--secondary-hover);
+  border-color: rgba(255, 75, 43, 0.35);
+}
+
+.footer-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Error/Notification banner */
